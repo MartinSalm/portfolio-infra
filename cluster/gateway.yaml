@@ -43,3 +43,13 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https-swiss-time-guess
+      protocol: HTTPS
+      port: 8443
+      hostname: swiss-time-guess.5-222-213-199.sslip.io
+      tls:
+        certificateRefs:
+          - name: swiss-time-guess-tls
+      allowedRoutes:
+        namespaces:
+          from: All
