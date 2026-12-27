@@ -1,0 +1,45 @@
+# One entry point for every site on the server. Each site's HTTPRoute, in its own namespace, attaches here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gateway
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: portfolio
+  namespace: gateway
+  annotations:
+    # cert-manager reads this and gets a certificate for every HTTPS listener below.
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  gatewayClassName: traefik
+  listeners:
+    # Traefik listens on 8000 inside the cluster; its Service maps port 80 to it.
+    - name: http
+      protocol: HTTP
+      port: 8000
+      allowedRoutes:
+        namespaces:
+          from: All
+    # One pair of HTTPS listeners per site. Traefik listens on 8443 inside the cluster (443 outside).
+    - name: https-rent-or-buy
+      protocol: HTTPS
+      port: 8443
+      hostname: rent-or-buy.ch
+      tls:
+        certificateRefs:
+          - name: rent-or-buy-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-www-rent-or-buy
+      protocol: HTTPS
+      port: 8443
+      hostname: www.rent-or-buy.ch
+      tls:
+        certificateRefs:
+          - name: rent-or-buy-tls
+      allowedRoutes:
+        namespaces:
+          from: All

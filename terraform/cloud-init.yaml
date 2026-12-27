@@ -1,0 +1,7 @@
+#cloud-config
+# Runs once, on the server's first boot only.
+package_update: true
+package_upgrade: true
+
+runcmd:
+  - curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${k3s_version}" sh -

@@ -1,0 +1,12 @@
+# cert-manager, pinned, with its Gateway API support turned on (off by default).
+resources:
+  - https://github.com/cert-manager/cert-manager/releases/download/v1.22.0/cert-manager.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: cert-manager
+      namespace: cert-manager
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --enable-gateway-api
