@@ -8,7 +8,7 @@ The sites keep their own manifests in their own repositories. This repository on
 |---|---|
 | [terraform/](terraform/) | The server, its SSH key and its firewall (22, 80, 443 only). cloud-init installs k3s on the first boot |
 | [cluster/](cluster/) | What runs once for all sites: Traefik settings, cert-manager, Let's Encrypt issuers, the shared Gateway |
-| [scripts/](scripts/) | `tunnel.sh`: the SSH tunnel to the Kubernetes API, which stays closed to the internet |
+| [scripts/](scripts/) | `tunnel.sh`: the SSH tunnel to the Kubernetes API, which stays closed to the internet. `setup-server.sh`: turns off SSH passwords and adds a site's CI key |
 
 ## Create the server
 
@@ -41,4 +41,10 @@ kubectl --context portfolio -n cert-manager wait --for=condition=Available deplo
 kubectl --context portfolio apply -f cluster/issuers.yaml -f cluster/gateway.yaml
 ```
 
-A site joins by adding an HTTPRoute that points at the Gateway `portfolio` in the namespace `gateway`, and an HTTPS listener with its host name in [cluster/gateway.yaml](cluster/gateway.yaml). cert-manager then gets its certificate from Let's Encrypt, once the site's DNS points to the server. Try `letsencrypt-staging` first: the real issuer limits failed attempts.
+## Add a site
+
+1. In [cluster/sites/](cluster/sites/), a file per site: its namespace, and a `deployer` account that can only deploy inside it. Apply it.
+2. Give the site's CI its own SSH key: `ssh-keygen -t ed25519 -N "" -f ci-key`, then `./scripts/setup-server.sh ci-key.pub`. That key can only open a tunnel to the Kubernetes API: no shell, no other port.
+3. Store the private key and the `deployer` token as the site's GitHub secrets, then delete them from the PC.
+
+A site is reachable by adding an HTTPRoute that points at the Gateway `portfolio` in the namespace `gateway`, and an HTTPS listener with its host name in [cluster/gateway.yaml](cluster/gateway.yaml). cert-manager then gets its certificate from Let's Encrypt, once the site's DNS points to the server. Try `letsencrypt-staging` first: the real issuer limits failed attempts.

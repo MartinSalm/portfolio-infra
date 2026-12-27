@@ -1,0 +1,54 @@
+# The site's namespace, and the account its CI uses: it can deploy inside this namespace only.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rent-vs-buy
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: deployer
+  namespace: rent-vs-buy
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deployer
+  namespace: rent-vs-buy
+rules:
+  - apiGroups: [""]
+    resources: [configmaps, services]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [get, list, watch]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [httproutes]
+    verbs: [get, list, watch, create, update, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: deployer
+  namespace: rent-vs-buy
+subjects:
+  - kind: ServiceAccount
+    name: deployer
+    namespace: rent-vs-buy
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: deployer
+---
+# A token that doesn't expire, for CI. To revoke it: delete this Secret, apply again, update the CI secret.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: deployer-token
+  namespace: rent-vs-buy
+  annotations:
+    kubernetes.io/service-account.name: deployer
+type: kubernetes.io/service-account-token
