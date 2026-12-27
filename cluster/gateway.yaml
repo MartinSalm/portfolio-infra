@@ -1,0 +1,21 @@
+# One entry point for every site on the server. Each site's HTTPRoute, in its own namespace, attaches here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gateway
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: portfolio
+  namespace: gateway
+spec:
+  gatewayClassName: traefik
+  listeners:
+    # Traefik listens on 8000 inside the cluster; its Service maps port 80 to it.
+    - name: http
+      protocol: HTTP
+      port: 8000
+      allowedRoutes:
+        namespaces:
+          from: All
