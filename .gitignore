@@ -1,0 +1,9 @@
+# Terraform: the state holds the server's details and must never be committed
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Credentials
+.env
+kubeconfig*
