@@ -1,57 +1,26 @@
-# The site's namespace, and the account its CI uses: it can deploy inside this namespace only.
+# The site's namespace, and the Argo CD Application that deploys it from its repository (GitOps).
+# Its CI only builds the images and writes their tag in k8s/online: it has no access to the cluster.
 apiVersion: v1
 kind: Namespace
 metadata:
   name: swiss-time-guess
 ---
-apiVersion: v1
-kind: ServiceAccount
+apiVersion: argoproj.io/v1alpha1
+kind: Application
 metadata:
-  name: deployer
-  namespace: swiss-time-guess
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: deployer
-  namespace: swiss-time-guess
-rules:
-  - apiGroups: [""]
-    resources: [configmaps, services]
-    verbs: [get, list, watch, create, update, patch]
-  - apiGroups: [apps]
-    resources: [deployments, statefulsets]
-    verbs: [get, list, watch, create, update, patch]
-  - apiGroups: [apps]
-    resources: [replicasets]
-    verbs: [get, list, watch]
-  - apiGroups: [batch]
-    resources: [cronjobs]
-    verbs: [get, list, watch, create, update, patch]
-  - apiGroups: [gateway.networking.k8s.io]
-    resources: [httproutes]
-    verbs: [get, list, watch, create, update, patch]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: deployer
-  namespace: swiss-time-guess
-subjects:
-  - kind: ServiceAccount
-    name: deployer
+  name: swiss-time-guess
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/MartinSalm/swiss-time-guess
+    targetRevision: main
+    path: k8s/online
+  destination:
+    server: https://kubernetes.default.svc
     namespace: swiss-time-guess
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: deployer
----
-# A token that doesn't expire, for CI. To revoke it: delete this Secret, apply again, update the CI secret.
-apiVersion: v1
-kind: Secret
-metadata:
-  name: deployer-token
-  namespace: swiss-time-guess
-  annotations:
-    kubernetes.io/service-account.name: deployer
-type: kubernetes.io/service-account-token
+  syncPolicy:
+    automated:
+      # Delete what is removed from Git, and undo changes made by hand.
+      prune: true
+      selfHeal: true
