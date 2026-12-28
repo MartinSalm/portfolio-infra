@@ -7,7 +7,7 @@ The sites keep their own manifests in their own repositories. This repository on
 | Folder | Content |
 |---|---|
 | [terraform/](terraform/) | The server, its SSH key and its firewall (22, 80, 443 only). cloud-init installs k3s on the first boot |
-| [cluster/](cluster/) | What runs once for all sites: Traefik settings, cert-manager, Let's Encrypt issuers, the shared Gateway |
+| [cluster/](cluster/) | What runs once for all sites: Traefik settings, cert-manager, Let's Encrypt issuers, the shared Gateway, Argo CD |
 | [scripts/](scripts/) | `tunnel.sh`: the SSH tunnel to the Kubernetes API, which stays closed to the internet. `setup-server.sh`: turns off SSH passwords and adds a site's CI key |
 
 ## Create the server
@@ -39,6 +39,14 @@ kubectl --context portfolio apply -f cluster/traefik-config.yaml
 kubectl --context portfolio apply --server-side -k cluster/cert-manager
 kubectl --context portfolio -n cert-manager wait --for=condition=Available deploy --all --timeout=3m
 kubectl --context portfolio apply -f cluster/issuers.yaml -f cluster/gateway.yaml
+kubectl --context portfolio apply --server-side --force-conflicts -k cluster/argocd
+```
+
+[Argo CD](https://argo-cd.readthedocs.io) deploys the sites: it runs in the cluster, watches each site's Git repository and applies what changed (GitOps). Its GitHub login, notifications and app templates are turned off to save memory: about 140 MiB left. Its web page is not exposed to the internet:
+
+```bash
+kubectl --context portfolio -n argocd port-forward svc/argocd-server 8443:443   # then https://localhost:8443
+kubectl --context portfolio -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo   # user: admin
 ```
 
 ## Add a site

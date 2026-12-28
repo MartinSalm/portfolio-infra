@@ -1,0 +1,15 @@
+# Argo CD, pinned. It deploys the sites from their Git repositories (GitOps).
+# Its web page is not exposed: reach it with kubectl port-forward through the tunnel.
+namespace: argocd
+resources:
+  - namespace.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
+patches:
+  # Not needed here, turned off to save memory: GitHub login (dex), Slack/email messages, app templates.
+  - target:
+      kind: Deployment
+      name: argocd-(dex-server|notifications-controller|applicationset-controller)
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 0
