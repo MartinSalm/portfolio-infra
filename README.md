@@ -47,4 +47,6 @@ kubectl --context portfolio apply -f cluster/issuers.yaml -f cluster/gateway.yam
 2. Give the site's CI its own SSH key: `ssh-keygen -t ed25519 -N "" -f ci-key`, then `./scripts/setup-server.sh ci-key.pub`. That key can only open a tunnel to the Kubernetes API: no shell, no other port.
 3. Store the private key and the `deployer` token as the site's GitHub secrets, then delete them from the PC.
 
+With Argo CD, instead of steps 2 and 3: put an Argo CD `Application` in the site's file, pointing at the folder of its repository to deploy, as in [swiss-time-guess.yaml](cluster/sites/swiss-time-guess.yaml). The site's CI then only commits the new image tag, and needs no access to the server.
+
 A site is reachable by adding an HTTPRoute that points at the Gateway `portfolio` in the namespace `gateway`, and an HTTPS listener with its host name in [cluster/gateway.yaml](cluster/gateway.yaml). cert-manager then gets its certificate from Let's Encrypt, once the site's DNS points to the server. Try `letsencrypt-staging` first: the real issuer limits failed attempts.
