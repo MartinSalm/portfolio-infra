@@ -58,3 +58,31 @@ kubectl --context portfolio -n argocd get secret argocd-initial-admin-secret -o 
 With Argo CD, instead of steps 2 and 3: put an Argo CD `Application` in the site's file, pointing at the folder of its repository to deploy, as in [swiss-time-guess.yaml](cluster/sites/swiss-time-guess.yaml). The site's CI then only commits the new image tag, and needs no access to the server.
 
 A site is reachable by adding an HTTPRoute that points at the Gateway `portfolio` in the namespace `gateway`, and an HTTPS listener with its host name in [cluster/gateway.yaml](cluster/gateway.yaml). cert-manager then gets its certificate from Let's Encrypt, once the site's DNS points to the server. Try `letsencrypt-staging` first: the real issuer limits failed attempts.
+
+## Memory, and the plan for more games
+
+The server has 3.7 GiB and no swap. Measured on 2026-12-29 (`free -h`, `ps -eo rss,comm --sort=-rss` on the server, `kubectl top pods -A`):
+
+| What | Memory |
+|---|---|
+| k3s itself (API server, scheduler, kubelet, its database) | ~1.2 GiB, mostly fixed |
+| containerd, system logs | ~270 MiB |
+| Argo CD, Traefik, cert-manager, metrics-server | ~400 MiB |
+| One Spring Boot backend copy | ~180–200 MiB |
+| One PostgreSQL | ~50–130 MiB |
+| **Available** (what new pods can use) | **~1 GiB** |
+
+The figure to watch is `available` in `free -h`: `kubectl top pods` only counts containers, not k3s.
+
+Goal: about 4 games and Rent vs Buy on this server, without a bigger one. Each game costs memory through its backend and its database, so:
+
+- **One backend copy per game online.** Updates still don't interrupt it (the new copy starts before the old one stops); a crash means about a minute down.
+- **One shared PostgreSQL** for all games, with a database and a user per game, so no game can read another's data. One server instead of one per game saves ~80–130 MiB per game.
+- Later, if needed: lighter JVM settings, then native backends (GraalVM, ~60 MiB instead of ~190). A bigger server (CAX21, 8 GB) stays the fallback, one line of Terraform.
+
+Next steps, in order:
+
+1. The shared PostgreSQL, in this repository.
+2. [helvetigames.ch](https://helvetigames.ch): a second game, Chronology (put 5 Swiss events in order), at `/chronology/`, using the shared PostgreSQL from the start.
+3. Move Swiss Time Guess to the shared PostgreSQL (`pg_dump`, restore, switch, check, then delete its own).
+4. A home page for helvetigames.ch, linking every game, with an overview of the platform and the decisions behind it.
