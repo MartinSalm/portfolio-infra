@@ -38,11 +38,11 @@ Always name the context: `kubectl` without it runs on the current one, which may
 kubectl --context portfolio apply -f cluster/traefik-config.yaml
 kubectl --context portfolio apply --server-side -k cluster/cert-manager
 kubectl --context portfolio -n cert-manager wait --for=condition=Available deploy --all --timeout=3m
-kubectl --context portfolio apply -f cluster/issuers.yaml -f cluster/gateway.yaml
+kubectl --context portfolio apply -f cluster/issuers.yaml -f cluster/gateway.yaml -f cluster/helvetigames.yaml
 kubectl --context portfolio apply --server-side --force-conflicts -k cluster/argocd
 ```
 
-[Argo CD](https://argo-cd.readthedocs.io) deploys the sites: it runs in the cluster, watches each site's Git repository and applies what changed (GitOps). Its GitHub login, notifications and app templates are turned off to save memory: about 140 MiB left. Its web page is not exposed to the internet:
+[Argo CD](https://argo-cd.readthedocs.io) deploys the sites: it runs in the cluster, watches each site's Git repository and applies what changed (GitOps). Its GitHub login, notifications and app templates are turned off to save memory: about 140 MiB left. Its web page is not exposed to the internet. `./scripts/argocd.sh` opens it: tunnel, port-forward and password in one command. By hand:
 
 ```bash
 kubectl --context portfolio -n argocd port-forward svc/argocd-server 8443:443   # then https://localhost:8443
