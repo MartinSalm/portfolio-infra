@@ -53,3 +53,14 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    # helvetigames.ch: one listener for all the games, each under its own path (/timeguess, ...).
+    - name: https-helvetigames
+      protocol: HTTPS
+      port: 8443
+      hostname: helvetigames.ch
+      tls:
+        certificateRefs:
+          - name: helvetigames-tls
+      allowedRoutes:
+        namespaces:
+          from: All
