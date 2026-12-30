@@ -1,0 +1,26 @@
+# The site's namespace, and the Argo CD Application that deploys it from its repository (GitOps).
+# Its CI only builds the image and writes its tag in k8s/online: it has no access to the cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: helvetigames
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: helvetigames
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/MartinSalm/helvetigames
+    targetRevision: main
+    path: k8s/online
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: helvetigames
+  syncPolicy:
+    automated:
+      # Delete what is removed from Git, and undo changes made by hand.
+      prune: true
+      selfHeal: true
