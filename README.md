@@ -85,9 +85,9 @@ Goal: about 4 games and Rent vs Buy on this server, without a bigger one. Each g
 - **One shared PostgreSQL** for all games, with a database and a user per game, so no game can read another's data. One server instead of one per game saves ~80–130 MiB per game.
 - Later, if needed: lighter JVM settings, then native backends (GraalVM, ~60 MiB instead of ~190). A bigger server (CAX21, 8 GB) stays the fallback, one line of Terraform.
 
-Next steps, in order:
+Steps, in order:
 
-1. The shared PostgreSQL, in this repository.
-2. [helvetigames.ch](https://helvetigames.ch): a second game, Chronology (put 5 Swiss events in order), at `/chronology/`, using the shared PostgreSQL from the start.
-3. Move Swiss Time Guess to the shared PostgreSQL (`pg_dump`, restore, switch, check, then delete its own).
-4. A home page for helvetigames.ch, linking every game, with an overview of the platform and the decisions behind it.
+- [x] 1. The shared PostgreSQL, in this repository.
+- [x] 2. [helvetigames.ch](https://helvetigames.ch): a second game, Chronology (put 5 Swiss events in order), at `/chronology/`, using the shared PostgreSQL from the start.
+- [x] 3. Move Swiss Time Guess to the shared PostgreSQL (`pg_dump`, restore, switch, check, then delete its own).
+- [x] 4. A home page for helvetigames.ch, linking every game, with an overview of the platform and the decisions behind it: [MartinSalm/helvetigames](https://github.com/MartinSalm/helvetigames).
