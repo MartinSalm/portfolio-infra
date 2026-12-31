@@ -91,3 +91,4 @@ Steps, in order:
 - [x] 2. [helvetigames.ch](https://helvetigames.ch): a second game, Chronology (put 5 Swiss events in order), at `/chronology/`, using the shared PostgreSQL from the start.
 - [x] 3. Move Swiss Time Guess to the shared PostgreSQL (`pg_dump`, restore, switch, check, then delete its own).
 - [x] 4. A home page for helvetigames.ch, linking every game, with an overview of the platform and the decisions behind it: [MartinSalm/helvetigames](https://github.com/MartinSalm/helvetigames).
+- [ ] 5. A third game, Lutte suisse (a live Swiss wrestling fight), at `/lutte-suisse/`: static, served by nginx, no backend or database, about 16 MiB: [MartinSalm/lutte-suisse](https://github.com/MartinSalm/lutte-suisse).
